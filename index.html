@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PREGANCY App Simulation</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #ffe6f0, #fff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    color: #333;
+}
+
+.app-icon, .app-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.app-icon img {
+    width: 120px;
+    height: 120px;
+    border-radius: 30px;
+    margin-bottom: 10px;
+}
+
+.app-icon p {
+    font-size: 16px;
+    background: #fff;
+    padding: 5px 12px;
+    border-radius: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.app-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.app-screen img {
+    max-width: 220px;
+    border-radius: 20px;
+    position: relative;
+}
+
+.fingerprint {
+    margin-top: 20px;
+    width: 80px;
+    height: 80px;
+    background: url('https://i.ibb.co/HDzRRThH/Image-from-i-OS-3.jpg') no-repeat center;
+    background-size: contain;
+    opacity: 0.5;
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.fingerprint.active {
+    opacity: 1;
+    transform: scale(1.2);
+}
+
+/* Strips under fingerprint */
+.test-strips {
+    display: flex;
+    gap: 6px;
+    margin-top: 20px;
+}
+
+.strip {
+    width: 6px;
+    height: 0;
+    background-color: #ff4d6d;
+    border-radius: 3px;
+    opacity: 0;
+    animation: blink 1s infinite alternate;
+}
+
+.strip1 {}
+.strip2 {}
+
+.test-result-text {
+    margin-top: 10px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #ff4d6d;
+    display: none;
+    opacity: 0;
+    animation: fadeIn 1s forwards;
+}
+
+/* Blinking animation for strips */
+@keyframes blink {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes expand { to { height: 40px; opacity: 1; } }
+</style>
+</head>
+<body>
+
+<!-- First screen: app icon -->
+<div class="app-icon" id="appIcon">
+    <img src="https://i.ibb.co/FkPpXCX8/Image-from-i-OS-2.jpg" alt="Pregnancy App Icon">
+    <p>🍼 PREGANCY</p>
+</div>
+
+<!-- Second screen: pregnancy test -->
+<div class="app-screen" id="appScreen">
+    <h2>Pregnancy Test</h2>
+    <div style="position: relative;">
+        <img src="https://i.ibb.co/gb1t1gSz/Image-from-i-OS.jpg" alt="Pregnancy Test">
+    </div>
+    <div class="fingerprint" id="fingerprint"></div>
+    <div class="test-strips">
+        <div class="strip strip1" id="strip1"></div>
+        <div class="strip strip2" id="strip2"></div>
+    </div>
+    <div class="test-result-text" id="testResultText">You are pregnant! 🤰</div>
+</div>
+
+<script>
+const appIcon = document.getElementById('appIcon');
+const appScreen = document.getElementById('appScreen');
+const fingerprint = document.getElementById('fingerprint');
+const strip1 = document.getElementById('strip1');
+const strip2 = document.getElementById('strip2');
+const testResultText = document.getElementById('testResultText');
+
+appIcon.addEventListener('click', () => {
+    appIcon.style.display = 'none';
+    appScreen.style.display = 'flex';
+});
+
+fingerprint.addEventListener('click', () => {
+    fingerprint.classList.add('active');
+
+    // Animate vertical strips under fingerprint
+    setTimeout(() => {
+        strip1.style.animation = 'expand 1s forwards, blink 1s infinite alternate';
+    }, 500);
+    setTimeout(() => {
+        strip2.style.animation = 'expand 1s forwards, blink 1s infinite alternate';
+    }, 1200);
+
+    // Show result text below strips
+    setTimeout(() => {
+        testResultText.style.display = 'block';
+        testResultText.style.animation = 'fadeIn 1s forwards';
+        launchConfettiExplosion(80);
+    }, 2200);
+});
+
+// Confetti explosion from center
+function launchConfettiExplosion(amount) {
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+
+    for(let i = 0; i < amount; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'fixed';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.backgroundColor = `rgba(255, ${Math.floor(150 + Math.random()*105)}, ${Math.floor(180 + Math.random()*75)}, 0.9)`;
+        confetti.style.borderRadius = '50%';
+        confetti.style.left = `${centerX}px`;
+        confetti.style.top = `${centerY}px`;
+        confetti.style.pointerEvents = 'none';
+        confetti.style.zIndex = 1000;
+        document.body.appendChild(confetti);
+
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = 300 + Math.random()*200;
+        const targetX = centerX + distance * Math.cos(angle);
+        const targetY = centerY + distance * Math.sin(angle);
+
+        confetti.animate([
+            { transform: `translate(0,0) rotate(0deg)`, opacity: 1 },
+            { transform: `translate(${targetX - centerX}px, ${targetY - centerY}px) rotate(720deg)`, opacity: 0 }
+        ], {
+            duration: 2000 + Math.random()*1000,
+            easing: 'ease-out'
+        });
+
+        setTimeout(() => confetti.remove(), 3000);
+    }
+}
+
+// Strip expand animation
+const style = document.createElement('style');
+style.innerHTML = `
+@keyframes expand { to { height: 40px; opacity: 1; } }
+`;
+document.head.appendChild(style);
+</script>
+
+</body>
+</html>
